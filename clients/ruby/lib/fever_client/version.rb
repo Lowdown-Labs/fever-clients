@@ -11,5 +11,5 @@ Generator version: 7.25.0
 =end
 
 module FeverClient
-  VERSION = '0.5.1'
+  VERSION = '0.5.2'
 end
