@@ -4045,6 +4045,51 @@
         ]
       }
     },
+    "/v1/search/stream": {
+      "post": {
+        "description": "Streaming variant of /v1/search (opt-in; the blocking endpoint is unchanged). Emits SSE events: 'embedded' once the query is embedded, 'ann_done' with the pre-rerank cosine/fused hits so the UI can render immediately, one 'hits' event per rerank sub-batch as it lands (draft=true marks speculative slim-draft scores that a later verified 'hits' event refines in place), and 'done' with the final fused tail and score_type. When rerank is disabled or gated out the sequence is embedded -> ann_done -> done.",
+        "operationId": "search_stream",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Search by text or image, streaming results as Server-Sent Events",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/v1/whoami": {
       "get": {
         "operationId": "whoami",
