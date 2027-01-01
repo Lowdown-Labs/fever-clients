@@ -1,6 +1,442 @@
 {
   "components": {
     "schemas": {
+      "AgentQueryDiagnostics": {
+        "properties": {
+          "hits": {
+            "description": "Number of hits this query returned.",
+            "title": "Hits",
+            "type": "integer"
+          },
+          "query": {
+            "description": "The semantic query that was executed.",
+            "title": "Query",
+            "type": "string"
+          },
+          "top_blob_ids": {
+            "description": "Top-ranked blob_ids for this query before cross-query fusion.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Top Blob Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "hits"
+        ],
+        "title": "AgentQueryDiagnostics",
+        "type": "object"
+      },
+      "AgentSearchRequest": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EXIF capture time >= this ISO datetime.",
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EXIF capture time <= this ISO datetime.",
+            "title": "Before"
+          },
+          "collapse_duplicates": {
+            "default": true,
+            "description": "Collapse near-duplicate items so each result is a distinct representative; the folded-in duplicates are listed on each hit.",
+            "title": "Collapse Duplicates",
+            "type": "boolean"
+          },
+          "collection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to media tagged with this collection_id.",
+            "title": "Collection Id"
+          },
+          "context_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The customer's own vocabulary (top corpus tags/labels). The expansion prompt prefers this exact wording when a tag fits the query's meaning, so 'find more of X' expansions speak the customer's language.",
+            "title": "Context Tags"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to media tagged with this customer_id.",
+            "title": "Customer Id"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rerank pool depth override; defaults to offset + k. Calibration/tuning knob.",
+            "title": "Depth"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EXIF camera make/model substring.",
+            "title": "Device"
+          },
+          "dupe_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cosine similarity cutoff 0..1 for treating two items as duplicates; higher is stricter. Defaults to the appliance setting when omitted.",
+            "title": "Dupe Threshold"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9.223372036854776e+18,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Video temporal filter end, exclusive.",
+            "title": "End Ms"
+          },
+          "exclude_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exclude blobs carrying any of these tags (ingest tags and/or zero-shot autotags), e.g. ['people'] to build a no-people dataset.",
+            "title": "Exclude Tags"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base64 image for image-to-image search / dedup.",
+            "title": "Image"
+          },
+          "image_blob_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search with the vector of an already-indexed image (no re-upload, no re-embed).",
+            "title": "Image Blob Id"
+          },
+          "include_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only blobs carrying at least one of these tags (ANY semantics: e.g. a list of geo:<place> tags an integrator's UI offers). Combine with exclude_tags as you like.",
+            "title": "Include Tags"
+          },
+          "indexed_res": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs indexed at exactly this resolution (pixels; see IngestRequest.target_res). Blobs ingested before this filter existed have no recorded resolution and are excluded whenever this is set.",
+            "title": "Indexed Res"
+          },
+          "k": {
+            "default": 10,
+            "description": "Max results.",
+            "title": "K",
+            "type": "integer"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "image",
+                  "video",
+                  "audio",
+                  "pdf",
+                  "doc",
+                  "note",
+                  "lidar",
+                  "model3d"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Constrain results to one media kind; unset scans every kind. Video hits attach seek_ms; audio/transcript hits attach span.",
+            "title": "Kind"
+          },
+          "max_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs of at most this many bytes (stored file size; blobs with unknown size are excluded whenever this is set).",
+            "title": "Max Bytes"
+          },
+          "max_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs at most this many pixels tall (stored media dimensions; blobs with unknown dimensions are excluded whenever this is set).",
+            "title": "Max Height"
+          },
+          "max_queries": {
+            "default": 5,
+            "description": "Bound on the total number of semantic queries (the original plus expansions); 3-5 is the intended range.",
+            "maximum": 5.0,
+            "minimum": 2.0,
+            "title": "Max Queries",
+            "type": "integer"
+          },
+          "max_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs at most this many pixels wide (stored media dimensions; blobs with unknown dimensions are excluded whenever this is set).",
+            "title": "Max Width"
+          },
+          "min_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs of at least this many bytes (stored file size; blobs with unknown size are excluded whenever this is set).",
+            "title": "Min Bytes"
+          },
+          "min_score": {
+            "default": 0.0,
+            "description": "Confidence cutoff 0..1; for text this is the reranker's match probability.",
+            "title": "Min Score",
+            "type": "number"
+          },
+          "near": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Geo filter [lat, lon, radius_km] from EXIF GPS. The radius element may be omitted when radius_km or radius_mi is supplied instead.",
+            "title": "Near"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many top-ranked results before taking k (pagination).",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 40000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search radius in kilometres around near ([lat, lon]); overrides near's third element. Requires near.",
+            "title": "Radius Km"
+          },
+          "radius_mi": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 25000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search radius in miles around near ([lat, lon]); converted to kilometres (1 mi = 1.609344 km) and overrides near's third element. Requires near.",
+            "title": "Radius Mi"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevance",
+                  "distance",
+                  "newest",
+                  "oldest",
+                  "largest",
+                  "smallest"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "'relevance' (default) is the fused/calibrated ordering; 'distance' reorders results nearest-first and requires the near filter - e.g. an integrator's map view. 'newest'/'oldest' order by ingest time (created_at), 'largest'/'smallest' by stored byte size; items with an unknown date/size sort last either way. An explicit ordering knob, not another relevance signal.",
+            "title": "Sort"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Video temporal filter start, inclusive.",
+            "title": "Start Ms"
+          },
+          "text": {
+            "description": "Natural-language query; expanded by the appliance's Bedrock model into a small set of distinct semantic queries that are each run through the standard text search pipeline and fused (RRF).",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AgentSearchRequest",
+        "type": "object"
+      },
+      "AgentSearchResponse": {
+        "properties": {
+          "diagnostics": {
+            "description": "Per-query diagnostics, aligned with expanded_queries.",
+            "items": {
+              "$ref": "#/components/schemas/AgentQueryDiagnostics"
+            },
+            "title": "Diagnostics",
+            "type": "array"
+          },
+          "expanded_queries": {
+            "description": "The semantic queries actually executed: the original query first, then the distinct model-generated expansions.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Expanded Queries",
+            "type": "array"
+          },
+          "hits": {
+            "description": "Deduplicated hits ordered by reciprocal-rank fusion across the expanded queries; each hit keeps the score/score_type from its own pipeline run.",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          }
+        },
+        "title": "AgentSearchResponse",
+        "type": "object"
+      },
       "ApiKey": {
         "properties": {
           "created_at": {
@@ -87,6 +523,27 @@
         "title": "AssociateRequest",
         "type": "object"
       },
+      "BackfillEnergyResult": {
+        "properties": {
+          "enqueued": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Enqueued",
+            "type": "object"
+          },
+          "frames_shims": {
+            "title": "Frames Shims",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "frames_shims",
+          "enqueued"
+        ],
+        "title": "BackfillEnergyResult",
+        "type": "object"
+      },
       "BulkReassignUpload": {
         "properties": {
           "file": {
@@ -104,6 +561,102 @@
           }
         },
         "title": "BulkReassignUpload",
+        "type": "object"
+      },
+      "CaptionStyle": {
+        "properties": {
+          "color": {
+            "default": "#FFFFFF",
+            "title": "Color",
+            "type": "string"
+          },
+          "effect": {
+            "default": "outline",
+            "enum": [
+              "outline",
+              "shadow",
+              "none"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "font": {
+            "default": "DejaVu Sans",
+            "title": "Font",
+            "type": "string"
+          },
+          "highlight_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlight Color"
+          },
+          "karaoke": {
+            "default": true,
+            "title": "Karaoke",
+            "type": "boolean"
+          },
+          "position": {
+            "default": "bottom",
+            "enum": [
+              "bottom",
+              "top"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "size": {
+            "default": 22,
+            "maximum": 400.0,
+            "minimum": 6.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "words_per_chunk": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Words Per Chunk",
+            "type": "integer"
+          }
+        },
+        "title": "CaptionStyle",
+        "type": "object"
+      },
+      "CaptionWordsRequest": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blob_id"
+        ],
+        "title": "CaptionWordsRequest",
+        "type": "object"
+      },
+      "CaptionWordsResult": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "segments": {
+            "title": "Segments",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blob_id",
+          "segments"
+        ],
+        "title": "CaptionWordsResult",
         "type": "object"
       },
       "CorpusStats": {
@@ -677,6 +1230,61 @@
         "title": "ExportResult",
         "type": "object"
       },
+      "FeverVideoResult": {
+        "properties": {
+          "model": {
+            "const": "fever-video",
+            "default": "fever-video",
+            "title": "Model",
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/VideoSegmentPrediction"
+            },
+            "maxItems": 4096,
+            "title": "Segments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "segments"
+        ],
+        "title": "FeverVideoResult",
+        "type": "object"
+      },
+      "GeocodeResponse": {
+        "properties": {
+          "display_name": {
+            "description": "Human-readable 'Name, Admin1, CC' label for the match.",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "lat": {
+            "description": "Latitude of the matched place.",
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "description": "Longitude of the matched place.",
+            "title": "Lon",
+            "type": "number"
+          },
+          "query": {
+            "description": "The place query as received.",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "lat",
+          "lon",
+          "display_name"
+        ],
+        "title": "GeocodeResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -900,6 +1508,33 @@
       },
       "IngestRequest": {
         "properties": {
+          "embed_fps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Video frame sampling rate for embedding, in frames per second (clamped to 0.25..4.0). Overrides the deployment default (FEVER_VIDEO_FRAME_INTERVAL_MS) for this job.",
+            "title": "Embed Fps"
+          },
+          "enrich": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Enrichment DAG steps to run for these items (replaces the deployment default set). Unknown step names are rejected.",
+            "title": "Enrich"
+          },
           "media": {
             "anyOf": [
               {
@@ -921,6 +1556,21 @@
             "title": "Overwrite",
             "type": "boolean"
           },
+          "skip_enrich": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Enrichment DAG steps to skip for these items. Unknown step names are rejected.",
+            "title": "Skip Enrich"
+          },
           "source": {
             "anyOf": [
               {
@@ -931,6 +1581,21 @@
               }
             ],
             "description": "Ingest every media item under an S3 prefix instead of sending bytes."
+          },
+          "stages": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-stage on/off overrides for this ingest (e.g. {\"objects\": false}). Stages not listed run with their deployment default (all on). Unknown or non-overridable stage names are rejected.",
+            "title": "Stages"
           },
           "tag_min_score": {
             "anyOf": [
@@ -1032,7 +1697,7 @@
                 "type": "null"
               }
             ],
-            "description": "Hugging Face dataset config/subset name, when the dataset has several.",
+            "description": "Legacy: Hugging Face dataset config/subset name, when the dataset has several. New clients should prefer target_manifest/train_percent.",
             "title": "Hf Config"
           },
           "hf_dataset": {
@@ -1056,8 +1721,68 @@
                 "type": "null"
               }
             ],
-            "description": "Hugging Face split to ingest (e.g. 'train'); unset ingests every split.",
+            "description": "Legacy: Hugging Face split to ingest (e.g. 'train'); unset ingests every split. New clients should prefer train_percent.",
             "title": "Hf Split"
+          },
+          "hf_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hugging Face access token used to read private or gated datasets. Never logged; carried in the ingest job payload until the source is staged.",
+            "title": "Hf Token"
+          },
+          "s3_access_key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AWS access key id used to read the s3_uri source.",
+            "title": "S3 Access Key Id"
+          },
+          "s3_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Custom S3 endpoint for the s3_uri source credentials.",
+            "title": "S3 Endpoint"
+          },
+          "s3_region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AWS region for the s3_uri source credentials.",
+            "title": "S3 Region"
+          },
+          "s3_secret_access_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AWS secret access key used to read the s3_uri source.",
+            "title": "S3 Secret Access Key"
           },
           "s3_uri": {
             "anyOf": [
@@ -1070,6 +1795,18 @@
             ],
             "description": "s3://bucket/prefix in your VPC to vacuum every media item under.",
             "title": "S3 Uri"
+          },
+          "target_manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional URL or path to a CSV, Parquet, or NDJSON manifest mapping source filenames to your customer target IDs. Validated and forwarded with the source; the manifest itself is not parsed at ingest time.",
+            "title": "Target Manifest"
           },
           "target_res": {
             "anyOf": [
@@ -1084,6 +1821,14 @@
             ],
             "description": "Resolution to index at, in pixels (rounded to a multiple of 16). Images are resized to this before embedding; higher means more detail but slower. Leave unset for the fast production default (64).",
             "title": "Target Res"
+          },
+          "train_percent": {
+            "default": 80,
+            "description": "Percentage of the source assigned to the training split; the remainder goes to the test split (default 80 = 80% train / 20% test).",
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Train Percent",
+            "type": "integer"
           }
         },
         "title": "IngestSource",
@@ -1184,8 +1929,38 @@
             ],
             "title": "Error"
           },
+          "failed_internal": {
+            "default": 0,
+            "description": "Failed items whose error class is internal; the worker retries these automatically.",
+            "title": "Failed Internal",
+            "type": "integer"
+          },
+          "failed_user": {
+            "default": 0,
+            "description": "Failed items whose error class is user-fixable; these are eligible for a manual retry.",
+            "title": "Failed User",
+            "type": "integer"
+          },
           "id": {
             "title": "Id",
+            "type": "integer"
+          },
+          "retries_remaining": {
+            "default": 0,
+            "description": "Manual retries still available on this job.",
+            "title": "Retries Remaining",
+            "type": "integer"
+          },
+          "retry_after_seconds": {
+            "default": 0,
+            "description": "Seconds until the next manual retry is allowed (0 = retryable now).",
+            "title": "Retry After Seconds",
+            "type": "integer"
+          },
+          "retry_count": {
+            "default": 0,
+            "description": "Manual retries used so far on this job.",
+            "title": "Retry Count",
             "type": "integer"
           },
           "skipped": {
@@ -1209,6 +1984,124 @@
           "status"
         ],
         "title": "Job",
+        "type": "object"
+      },
+      "JobErrorItem": {
+        "properties": {
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "description": "'user' (fixable by the customer) or 'internal' (auto-retried by us).",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "error",
+          "kind"
+        ],
+        "title": "JobErrorItem",
+        "type": "object"
+      },
+      "JobErrors": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobErrorItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "retries_remaining": {
+            "default": 0,
+            "title": "Retries Remaining",
+            "type": "integer"
+          },
+          "retry_after_seconds": {
+            "default": 0,
+            "title": "Retry After Seconds",
+            "type": "integer"
+          },
+          "retry_count": {
+            "default": 0,
+            "title": "Retry Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "title": "JobErrors",
+        "type": "object"
+      },
+      "JobRetryResult": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "retried": {
+            "title": "Retried",
+            "type": "integer"
+          },
+          "retries_remaining": {
+            "default": 0,
+            "title": "Retries Remaining",
+            "type": "integer"
+          },
+          "retry_after_seconds": {
+            "default": 0,
+            "title": "Retry After Seconds",
+            "type": "integer"
+          },
+          "retry_count": {
+            "default": 0,
+            "title": "Retry Count",
+            "type": "integer"
+          },
+          "skipped_internal": {
+            "default": 0,
+            "title": "Skipped Internal",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id",
+          "retried"
+        ],
+        "title": "JobRetryResult",
         "type": "object"
       },
       "KeyReveal": {
@@ -1255,6 +2148,74 @@
           "api_key"
         ],
         "title": "KeyReveal",
+        "type": "object"
+      },
+      "LidarCompanion": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "captured_ts_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured Ts Ms"
+          },
+          "delta_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Ms"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          }
+        },
+        "required": [
+          "blob_id"
+        ],
+        "title": "LidarCompanion",
         "type": "object"
       },
       "MediaAttachment": {
@@ -1322,6 +2283,61 @@
           "blob_id"
         ],
         "title": "MediaAttachment",
+        "type": "object"
+      },
+      "MediaEnergy": {
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-second RMS loudness, normalized 0..1 within the item.",
+            "title": "Audio"
+          },
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "fps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Curve sampling rate in values per second.",
+            "title": "Fps"
+          },
+          "visual": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-second mean cosine distance between consecutive frame embeddings, normalized 0..1 within the item.",
+            "title": "Visual"
+          }
+        },
+        "required": [
+          "blob_id"
+        ],
+        "title": "MediaEnergy",
         "type": "object"
       },
       "MediaFormats": {
@@ -1472,6 +2488,18 @@
             "description": "EXIF camera make/model.",
             "title": "Device"
           },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Audio/video runtime in seconds (media_meta.duration_s), populated only for audio and video items.",
+            "title": "Duration S"
+          },
           "external_ref": {
             "anyOf": [
               {
@@ -1495,6 +2523,17 @@
             ],
             "description": "Faces detected at ingest (FEVER_FACES), when run.",
             "title": "Face Count"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
           },
           "frame_count": {
             "default": 0,
@@ -1615,6 +2654,247 @@
         "title": "MediaInfo",
         "type": "object"
       },
+      "MediaListItem": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "byte_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Size"
+          },
+          "char_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Characters in the extracted document text (media_meta.doc.chars), populated only for document items.",
+            "title": "Char Count"
+          },
+          "collection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection Id"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Audio/video runtime in seconds (media_meta.duration_s), populated only for audio and video items.",
+            "title": "Duration S"
+          },
+          "external_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "s3:// URI of the stored original.",
+            "title": "External Ref"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "geo_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geo Label"
+          },
+          "gps_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Lat"
+          },
+          "gps_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Lon"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "media_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "image",
+                  "video",
+                  "audio",
+                  "pdf",
+                  "doc",
+                  "note",
+                  "lidar",
+                  "model3d"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Kind"
+          },
+          "parent_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Ref"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "word_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Words in the extracted document text (media_meta.doc.words), populated only for document items.",
+            "title": "Word Count"
+          }
+        },
+        "required": [
+          "blob_id"
+        ],
+        "title": "MediaListItem",
+        "type": "object"
+      },
+      "MediaListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MediaListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "MediaListResponse",
+        "type": "object"
+      },
       "MediaSpan": {
         "description": "The transcript span that matched: where in the audio/video the hit is.\nIncludes the literal segment text so the UI can highlight it.",
         "properties": {
@@ -1657,6 +2937,120 @@
         "title": "MediaSpan",
         "type": "object"
       },
+      "ObjectInstance": {
+        "properties": {
+          "bbox_history": {
+            "description": "Per-sample presence: [{ts_ms, bbox: [x, y, w, h], fw, fh}] in sampled-frame pixels.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bbox History",
+            "type": "array"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "first_seen_ms": {
+            "title": "First Seen Ms",
+            "type": "integer"
+          },
+          "frames_present": {
+            "description": "Number of sampled frames the instance appears in.",
+            "title": "Frames Present",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_seen_ms": {
+            "title": "Last Seen Ms",
+            "type": "integer"
+          },
+          "size_class": {
+            "title": "Size Class",
+            "type": "string"
+          },
+          "track_id": {
+            "title": "Track Id",
+            "type": "integer"
+          },
+          "type": {
+            "default": "object",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "color",
+          "label",
+          "size_class",
+          "first_seen_ms",
+          "last_seen_ms",
+          "bbox_history",
+          "frames_present"
+        ],
+        "title": "ObjectInstance",
+        "type": "object"
+      },
+      "ObjectInstanceCount": {
+        "properties": {
+          "by_color": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Color",
+            "type": "object"
+          },
+          "by_size": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Size",
+            "type": "object"
+          },
+          "total_instances": {
+            "title": "Total Instances",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_instances",
+          "by_color",
+          "by_size"
+        ],
+        "title": "ObjectInstanceCount",
+        "type": "object"
+      },
+      "ObjectInstanceList": {
+        "properties": {
+          "instances": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectInstance"
+            },
+            "title": "Instances",
+            "type": "array"
+          },
+          "objects_stage": {
+            "description": "done: the objects stage has completed for this item (the instances list is final, possibly empty). pending: the stage has not run or not finished - poll again.",
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "title": "Objects Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objects_stage",
+          "instances"
+        ],
+        "title": "ObjectInstanceList",
+        "type": "object"
+      },
       "QueryRequest": {
         "properties": {
           "customer_id": {
@@ -1680,7 +3074,7 @@
             "type": "integer"
           },
           "sql": {
-            "description": "A single read-only SELECT over the corpus tables (as_blobs, annotations, dup_edges, video_frames, transcript_segments, embeddings, datasets, dataset_items; internal jobs/job_items stay queryable but are bookkeeping). Raw vector columns (vec_prefix, vec_full) are selectable with an admin key, rejected for scoped keys; tsvector columns (fts) are excluded for everyone. Natural-language search: an `e.vec_full <=> fever_search('text')` comparison may sit in ORDER BY (ranking) or the SELECT target list (raw cosine distance; similarity = 1.0 - distance), with at most four distinct texts per statement.",
+            "description": "A single read-only SELECT over the corpus tables (as_blobs, annotations, dup_edges, video_frames, transcript_segments, video_segments, embeddings, datasets, dataset_items; internal jobs/job_items stay queryable but are bookkeeping). Raw vector columns (vec_prefix, vec_full) are selectable with an admin key, rejected for scoped keys; tsvector columns (fts) are excluded for everyone. Natural-language search: an `e.vec_full <=> fever_search('text')` comparison may sit in ORDER BY (ranking) or the SELECT target list (raw cosine distance; similarity = 1.0 - distance), with at most four distinct texts per statement.",
             "title": "Sql",
             "type": "string"
           }
@@ -1722,6 +3116,262 @@
           "truncated"
         ],
         "title": "QueryResult",
+        "type": "object"
+      },
+      "RenameRequest": {
+        "properties": {
+          "filename": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "title": "RenameRequest",
+        "type": "object"
+      },
+      "Render": {
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string"
+          },
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "byte_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Size"
+          },
+          "caption_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption Note"
+          },
+          "caption_style": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption Style"
+          },
+          "captions": {
+            "title": "Captions",
+            "type": "boolean"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "end_ms": {
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "clip",
+            "title": "Kind",
+            "type": "string"
+          },
+          "progress": {
+            "default": 0,
+            "title": "Progress",
+            "type": "integer"
+          },
+          "start_ms": {
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "id",
+          "blob_id",
+          "status",
+          "start_ms",
+          "end_ms",
+          "aspect",
+          "crop",
+          "captions"
+        ],
+        "title": "Render",
+        "type": "object"
+      },
+      "RenderRequest": {
+        "properties": {
+          "aspect": {
+            "default": "original",
+            "enum": [
+              "original",
+              "9:16"
+            ],
+            "title": "Aspect",
+            "type": "string"
+          },
+          "caption_style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptionStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captions": {
+            "default": false,
+            "title": "Captions",
+            "type": "boolean"
+          },
+          "crop": {
+            "default": "center",
+            "enum": [
+              "center",
+              "blur_pad"
+            ],
+            "title": "Crop",
+            "type": "string"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9.223372036854776e+18,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clip end. Omit for a full-length render (requires known media duration).",
+            "title": "End Ms"
+          },
+          "start_ms": {
+            "default": 0,
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "type": {
+            "default": "clip",
+            "description": "clip: trim/reframe with optional captions. annotated_replay: full-length replay with per-instance bounding boxes, track labels and a running object counter burned in from the objects stage output.",
+            "enum": [
+              "clip",
+              "annotated_replay"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "RenderRequest",
         "type": "object"
       },
       "ReportJob": {
@@ -1833,6 +3483,18 @@
             "title": "Blob Id",
             "type": "integer"
           },
+          "byte_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored file size in bytes, when known.",
+            "title": "Byte Size"
+          },
           "caption": {
             "anyOf": [
               {
@@ -1855,6 +3517,19 @@
             ],
             "description": "Collection this item was grouped under at ingest, if any.",
             "title": "Collection Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ingest time of the blob (server clock).",
+            "title": "Created At"
           },
           "customer_id": {
             "anyOf": [
@@ -1904,6 +3579,30 @@
             ],
             "description": "Reverse-geocode label from EXIF GPS (e.g. 'Lisbon, PT'), when the asset carries intact camera coordinates (the geo:<label> tag rides alongside).",
             "title": "Geo Label"
+          },
+          "gps_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EXIF GPS latitude, when the asset carries coordinates.",
+            "title": "Gps Lat"
+          },
+          "gps_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EXIF GPS longitude, when the asset carries coordinates.",
+            "title": "Gps Lon"
           },
           "headline": {
             "anyOf": [
@@ -2175,6 +3874,20 @@
             "description": "Cosine similarity cutoff 0..1 for treating two items as duplicates; higher is stricter. Defaults to the appliance setting when omitted.",
             "title": "Dupe Threshold"
           },
+          "end_ms": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9.223372036854776e+18,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Video temporal filter end, exclusive.",
+            "title": "End Ms"
+          },
           "exclude_tags": {
             "anyOf": [
               {
@@ -2269,6 +3982,19 @@
             "description": "Constrain results to one media kind; unset scans every kind. Video hits attach seek_ms; audio/transcript hits attach span.",
             "title": "Kind"
           },
+          "max_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs of at most this many bytes (stored file size; blobs with unknown size are excluded whenever this is set).",
+            "title": "Max Bytes"
+          },
           "max_height": {
             "anyOf": [
               {
@@ -2293,6 +4019,19 @@
             "description": "Restrict results to blobs at most this many pixels wide (stored media dimensions; blobs with unknown dimensions are excluded whenever this is set).",
             "title": "Max Width"
           },
+          "min_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Restrict results to blobs of at least this many bytes (stored file size; blobs with unknown size are excluded whenever this is set).",
+            "title": "Min Bytes"
+          },
           "min_score": {
             "default": 0.0,
             "description": "Confidence cutoff 0..1; for text this is the reranker's match probability.",
@@ -2311,7 +4050,7 @@
                 "type": "null"
               }
             ],
-            "description": "Geo filter [lat, lon, radius_km] from EXIF GPS.",
+            "description": "Geo filter [lat, lon, radius_km] from EXIF GPS. The radius element may be omitted when radius_km or radius_mi is supplied instead.",
             "title": "Near"
           },
           "offset": {
@@ -2322,12 +4061,44 @@
             "title": "Offset",
             "type": "integer"
           },
+          "radius_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 40000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search radius in kilometres around near ([lat, lon]); overrides near's third element. Requires near.",
+            "title": "Radius Km"
+          },
+          "radius_mi": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 25000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search radius in miles around near ([lat, lon]); converted to kilometres (1 mi = 1.609344 km) and overrides near's third element. Requires near.",
+            "title": "Radius Mi"
+          },
           "sort": {
             "anyOf": [
               {
                 "enum": [
                   "relevance",
-                  "distance"
+                  "distance",
+                  "newest",
+                  "oldest",
+                  "largest",
+                  "smallest"
                 ],
                 "type": "string"
               },
@@ -2335,8 +4106,22 @@
                 "type": "null"
               }
             ],
-            "description": "'relevance' (default) is the fused/calibrated ordering; 'distance' reorders results nearest-first and requires the near filter - e.g. an integrator's map view. An explicit ordering knob, not another relevance signal.",
+            "description": "'relevance' (default) is the fused/calibrated ordering; 'distance' reorders results nearest-first and requires the near filter - e.g. an integrator's map view. 'newest'/'oldest' order by ingest time (created_at), 'largest'/'smallest' by stored byte size; items with an unknown date/size sort last either way. An explicit ordering knob, not another relevance signal.",
             "title": "Sort"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Video temporal filter start, inclusive.",
+            "title": "Start Ms"
           },
           "text": {
             "anyOf": [
@@ -2354,6 +4139,454 @@
         "title": "SearchRequest",
         "type": "object"
       },
+      "SourceEstimateRequest": {
+        "properties": {
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id"
+          },
+          "hf_config": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hf Config"
+          },
+          "hf_dataset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hf Dataset"
+          },
+          "hf_split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hf Split"
+          },
+          "hf_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hf Token"
+          },
+          "s3_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S3 Uri"
+          },
+          "target_manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Manifest"
+          },
+          "train_percent": {
+            "default": 80,
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Train Percent",
+            "type": "integer"
+          }
+        },
+        "title": "SourceEstimateRequest",
+        "type": "object"
+      },
+      "SourceEstimateResponse": {
+        "properties": {
+          "canonical_source": {
+            "title": "Canonical Source",
+            "type": "string"
+          },
+          "current_asset_count": {
+            "title": "Current Asset Count",
+            "type": "integer"
+          },
+          "current_storage_bytes": {
+            "title": "Current Storage Bytes",
+            "type": "integer"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "size_known": {
+            "title": "Size Known",
+            "type": "boolean"
+          },
+          "source_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Bytes"
+          },
+          "source_type": {
+            "enum": [
+              "s3",
+              "hf"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          },
+          "target_manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Manifest"
+          },
+          "train_percent": {
+            "default": 80,
+            "title": "Train Percent",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source_type",
+          "canonical_source",
+          "file_count",
+          "source_bytes",
+          "current_asset_count",
+          "current_storage_bytes",
+          "truncated",
+          "size_known",
+          "warnings"
+        ],
+        "title": "SourceEstimateResponse",
+        "type": "object"
+      },
+      "StageConfigView": {
+        "properties": {
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageState"
+            },
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stages"
+        ],
+        "title": "StageConfigView",
+        "type": "object"
+      },
+      "StageState": {
+        "properties": {
+          "default_enabled": {
+            "title": "Default Enabled",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Env"
+          },
+          "force_disabled": {
+            "description": "True when the stage's env killswitch (env) is set off for this deployment.",
+            "title": "Force Disabled",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overridable": {
+            "description": "True when a job payload may turn this stage off via stages overrides.",
+            "title": "Overridable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "default_enabled",
+          "enabled",
+          "force_disabled",
+          "overridable"
+        ],
+        "title": "StageState",
+        "type": "object"
+      },
+      "TagBulkRequest": {
+        "properties": {
+          "blob_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Blob Ids",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tags",
+          "blob_ids"
+        ],
+        "title": "TagBulkRequest",
+        "type": "object"
+      },
+      "TagBulkResponse": {
+        "properties": {
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "requested": {
+            "title": "Requested",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requested",
+          "matched",
+          "updated"
+        ],
+        "title": "TagBulkResponse",
+        "type": "object"
+      },
+      "TagsReplaceRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "title": "TagsReplaceRequest",
+        "type": "object"
+      },
+      "TagsRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "title": "TagsRequest",
+        "type": "object"
+      },
+      "TagsResponse": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "blob_id",
+          "tags"
+        ],
+        "title": "TagsResponse",
+        "type": "object"
+      },
+      "TranscriptPatchRequest": {
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TranscriptPatchRequest",
+        "type": "object"
+      },
+      "TranscriptSearchHit": {
+        "properties": {
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "number"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "seq",
+          "start_ms",
+          "end_ms",
+          "text",
+          "headline",
+          "rank"
+        ],
+        "title": "TranscriptSearchHit",
+        "type": "object"
+      },
+      "TranscriptSearchRequest": {
+        "properties": {
+          "blob_id": {
+            "minimum": 1.0,
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "customer_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "phrase": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Phrase",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "blob_id",
+          "phrase"
+        ],
+        "title": "TranscriptSearchRequest",
+        "type": "object"
+      },
       "TranscriptSegment": {
         "properties": {
           "end_ms": {
@@ -2366,6 +4599,28 @@
               }
             ],
             "title": "End Ms"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "language_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Probability"
           },
           "seq": {
             "title": "Seq",
@@ -2442,6 +4697,150 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VideoSegment": {
+        "properties": {
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "end_ms": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "label": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "default": "fever-video",
+            "enum": [
+              "fever-video",
+              "autotag",
+              "tagger"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "seq": {
+            "minimum": 0.0,
+            "title": "Seq",
+            "type": "integer"
+          },
+          "start_ms": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms",
+          "label",
+          "confidence",
+          "seq"
+        ],
+        "title": "VideoSegment",
+        "type": "object"
+      },
+      "VideoSegmentPrediction": {
+        "properties": {
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "end_ms": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "label": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "start_ms": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms",
+          "label",
+          "confidence"
+        ],
+        "title": "VideoSegmentPrediction",
+        "type": "object"
+      },
+      "VideoSegmentReplaceResult": {
+        "properties": {
+          "blob_id": {
+            "title": "Blob Id",
+            "type": "integer"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "model": {
+            "const": "fever-video",
+            "default": "fever-video",
+            "title": "Model",
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/VideoSegment"
+            },
+            "title": "Segments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "blob_id",
+          "count",
+          "segments"
+        ],
+        "title": "VideoSegmentReplaceResult",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2478,6 +4877,32 @@
           }
         },
         "summary": "Healthz"
+      }
+    },
+    "/v1/config/stages": {
+      "get": {
+        "operationId": "config_stages",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enrichment stage registry: defaults and env killswitches",
+        "tags": [
+          "config"
+        ]
       }
     },
     "/v1/corpus": {
@@ -3094,6 +5519,58 @@
         ]
       }
     },
+    "/v1/geocode": {
+      "get": {
+        "description": "Resolve a place string against the bundled GeoNames gazetteer - no paid API, no network. Matching is deterministic: exact accent/case-folded place name, comma-separated qualifiers matched against admin1/country, highest population wins. Pair the result with the search endpoint's near + radius_mi/radius_km filters for 'photos near <place>' queries.",
+        "operationId": "geocode",
+        "parameters": [
+          {
+            "description": "Place to resolve: 'City', 'City, State' or 'City, State, CC'.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Place to resolve: 'City', 'City, State' or 'City, State, CC'.",
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeocodeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Offline forward geocode ('City, State' -> lat/lon)",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "health",
@@ -3252,6 +5729,146 @@
         ]
       }
     },
+    "/v1/jobs/{job_id}/errors": {
+      "get": {
+        "operationId": "get_job_errors",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobErrors"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List a job's failed items with their error class",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/events": {
+      "get": {
+        "description": "Replays the job's recorded stage events, then streams new ones until the terminal job-level event (sent as `event: done`, after which the stream closes). A heartbeat comment line is sent when idle.",
+        "operationId": "stream_job_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stream job progress events (SSE)",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/retry-failed": {
+      "post": {
+        "operationId": "retry_failed_job_items",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRetryResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Requeue a job's user-fixable failed items (limited, with cooldown)",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
     "/v1/keys": {
       "get": {
         "operationId": "list_keys",
@@ -3372,6 +5989,81 @@
       }
     },
     "/v1/media": {
+      "get": {
+        "operationId": "list_media",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List indexed media items, newest first, with limit/offset pagination",
+        "tags": [
+          "media"
+        ]
+      },
       "post": {
         "description": "Throw 1..N media items over the wall. Small inline batches are embedded and indexed synchronously and return blob ids; large batches or an s3:// source return a Job you poll at /v1/jobs/{id}. Tenant is taken from the API key.",
         "operationId": "ingest_media",
@@ -3444,6 +6136,134 @@
         ]
       }
     },
+    "/v1/media/tags/add": {
+      "post": {
+        "operationId": "bulk_add_media_tags",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagBulkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagBulkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bulk Add Media Tags",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/tags/remove": {
+      "post": {
+        "operationId": "bulk_remove_media_tags",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagBulkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagBulkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bulk Remove Media Tags",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/v1/media/{blob_id}": {
       "delete": {
         "operationId": "delete_media",
@@ -3499,7 +6319,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Delete one media item, all of its derived rows, and its stored object",
+        "summary": "Delete one media item, all of its derived rows (embeddings, frames, transcript, segments, object instances, job items), and its stored object",
         "tags": [
           "media"
         ]
@@ -3562,6 +6382,77 @@
           }
         ],
         "summary": "Everything known about a blob: annotations, EXIF summary, media kind, derived artifact counts",
+        "tags": [
+          "media"
+        ]
+      },
+      "patch": {
+        "operationId": "rename_media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename a media item's display filename",
         "tags": [
           "media"
         ]
@@ -3720,6 +6611,203 @@
         ]
       }
     },
+    "/v1/media/{blob_id}/clip": {
+      "get": {
+        "operationId": "clip_media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_ms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Ms"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_ms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 9223372036854775807,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Ms"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "mp4",
+              "enum": [
+                "mp4",
+                "webm",
+                "mp3",
+                "wav"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "audio/mpeg": {},
+              "audio/wav": {},
+              "video/mp4": {},
+              "video/webm": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Media Clip",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{blob_id}/energy": {
+      "get": {
+        "operationId": "get_media_energy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaEnergy"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per-second audio/visual energy curves for the player heatmaps",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/v1/media/{blob_id}/frames": {
       "get": {
         "operationId": "list_media_frames",
@@ -3787,6 +6875,741 @@
         ]
       }
     },
+    "/v1/media/{blob_id}/lidar_companions": {
+      "get": {
+        "operationId": "list_lidar_companions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ts_ms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ts Ms"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LidarCompanion"
+                  },
+                  "title": "Response List Lidar Companions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "LiDAR scans attached to this blob, with capture timestamps for timeline seeking",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{blob_id}/lidar_preview.jpg": {
+      "get": {
+        "operationId": "get_lidar_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range_m",
+            "required": false,
+            "schema": {
+              "default": 50.0,
+              "exclusiveMinimum": 0,
+              "maximum": 500,
+              "title": "Range M",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "res",
+            "required": false,
+            "schema": {
+              "default": 288,
+              "maximum": 1024,
+              "minimum": 64,
+              "title": "Res",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "image/jpeg": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bird's-eye-view JPEG render of a LiDAR blob (top-down splat, height-colored)",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{blob_id}/renders": {
+      "post": {
+        "description": "Render a video media item to a downloadable MP4. type=clip (default): trim/reframe with optional burned-in captions from the transcript. type=annotated_replay: burn the objects stage's per-instance bounding boxes, track labels and a running object counter onto the replay (requires the objects stage to have produced tracks). Omit end_ms for a full-length render. The render runs asynchronously; poll /v1/renders/{id} and download from /v1/renders/{id}/download.",
+        "operationId": "create_render",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Render"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Queue a server-side clip or annotated-replay render",
+        "tags": [
+          "renders"
+        ]
+      }
+    },
+    "/v1/media/{blob_id}/segments": {
+      "get": {
+        "operationId": "list_media_video_segments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_ms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Ms"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_ms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 9223372036854775807,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Ms"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoSegment"
+                  },
+                  "title": "Response List Media Video Segments",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Media Video Segments",
+        "tags": [
+          "media"
+        ]
+      },
+      "put": {
+        "operationId": "replace_media_video_segments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeverVideoResult"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoSegmentReplaceResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replace Media Video Segments",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{blob_id}/tags": {
+      "delete": {
+        "operationId": "remove_media_tags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove Media Tags",
+        "tags": [
+          "media"
+        ]
+      },
+      "get": {
+        "operationId": "get_media_tags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get Media Tags",
+        "tags": [
+          "media"
+        ]
+      },
+      "post": {
+        "operationId": "add_media_tags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add Media Tags",
+        "tags": [
+          "media"
+        ]
+      },
+      "put": {
+        "operationId": "replace_media_tags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagsReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replace Media Tags",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/v1/media/{blob_id}/transcript": {
       "get": {
         "operationId": "list_media_transcript",
@@ -3814,6 +7637,21 @@
                 }
               ],
               "title": "Customer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "srt",
+                "vtt"
+              ],
+              "title": "Format",
+              "type": "string"
             }
           }
         ],
@@ -3854,9 +7692,279 @@
         ]
       }
     },
+    "/v1/media/{blob_id}/transcript/{seq}": {
+      "patch": {
+        "operationId": "patch_media_transcript_segment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptSegment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Patch Media Transcript Segment",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/objects": {
+      "get": {
+        "operationId": "list_objects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectInstanceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per-instance object tracks for a video blob",
+        "tags": [
+          "objects"
+        ]
+      }
+    },
+    "/v1/objects.csv": {
+      "get": {
+        "operationId": "objects_csv",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per-instance object tracks as a CSV download",
+        "tags": [
+          "objects"
+        ]
+      }
+    },
+    "/v1/objects/count": {
+      "get": {
+        "operationId": "count_objects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "blob_id",
+            "required": true,
+            "schema": {
+              "title": "Blob Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectInstanceCount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Hard counts of object instances by color and size class",
+        "tags": [
+          "objects"
+        ]
+      }
+    },
     "/v1/query": {
       "post": {
-        "description": "A mini SQL console over the appliance's corpus tables: as_blobs, annotations, dup_edges, dedup_clusters, dedup_cluster_info, video_frames, transcript_segments, embeddings, datasets, dataset_items (internal jobs/job_items stay queryable for compatibility but are bookkeeping, not data), plus the pre-aggregated summary views tag_counts (customer_id, tenant_id, tag, n), kind_counts (customer_id, tenant_id, media_kind, n) and dup_cosine_hist (customer_id, tenant_id, bucket, n) - flat SELECTs that give scoped keys aggregate answers their statement shape cannot express. Exactly one SELECT statement. Natural-language semantic search: an `<=>` comparison between a vec_prefix/vec_full column and fever_search('some text') is allowed in the statement ORDER BY (rank by meaning) or in the SELECT target list (project the raw cosine distance; similarity = 1.0 - distance), at most four distinct fever_search() texts per statement. Raw vector columns (embeddings.vec_*, video_frames.vec_*) are selectable with an admin key; scoped keys get a rejection instead. tsvector (annotations.fts, transcript_segments.fts) columns are excluded for everyone. Scoped api keys are automatically restricted to their own customer_id, which is why they may only submit a narrow statement shape: plain tables and JOINs of them, with a FROM clause, and no subqueries, CTEs or set operations at any depth (those are rejected rather than risk a partial rewrite - use an admin key for them). Admin keys parse unrestricted and see every customer's rows in their own tenant.",
+        "description": "A mini SQL console over the appliance's corpus tables: as_blobs, annotations, dup_edges, dedup_clusters, dedup_cluster_info, video_frames, transcript_segments, video_segments, embeddings, datasets, dataset_items (internal jobs/job_items stay queryable for compatibility but are bookkeeping, not data), plus the pre-aggregated summary views tag_counts (customer_id, tenant_id, tag, n), kind_counts (customer_id, tenant_id, media_kind, n) and dup_cosine_hist (customer_id, tenant_id, bucket, n) - flat SELECTs that give scoped keys aggregate answers their statement shape cannot express. Exactly one SELECT statement. Natural-language semantic search: an `<=>` comparison between a vec_prefix/vec_full column and fever_search('some text') is allowed in the statement ORDER BY (rank by meaning) or in the SELECT target list (project the raw cosine distance; similarity = 1.0 - distance), at most four distinct fever_search() texts per statement. Raw vector columns (embeddings.vec_*, video_frames.vec_*) are selectable with an admin key; scoped keys get a rejection instead. tsvector (annotations.fts, transcript_segments.fts) columns are excluded for everyone. Scoped api keys are automatically restricted to their own customer_id, which is why they may only submit a narrow statement shape: plain tables and JOINs of them, with a FROM clause, and no subqueries, CTEs or set operations at any depth (those are rejected rather than risk a partial rewrite - use an admin key for them). Admin keys parse unrestricted and see every customer's rows in their own tenant.",
         "operationId": "query",
         "requestBody": {
           "content": {
@@ -3898,6 +8006,166 @@
         "summary": "Run a read-only SQL SELECT over the corpus tables",
         "tags": [
           "query"
+        ]
+      }
+    },
+    "/v1/renders/caption_words": {
+      "post": {
+        "description": "Re-run speech transcription on the item's audio track and store word-level timing on its transcript segments, replacing the existing segments. Items transcribed before word timing existed can then be rendered with styled karaoke captions without a full re-ingest.",
+        "operationId": "caption_words",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptionWordsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptionWordsResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Backfill word-level caption timing for one media item",
+        "tags": [
+          "renders"
+        ]
+      }
+    },
+    "/v1/renders/{render_id}": {
+      "get": {
+        "operationId": "get_render",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "render_id",
+            "required": true,
+            "schema": {
+              "title": "Render Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Render"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get render status, progress, and error",
+        "tags": [
+          "renders"
+        ]
+      }
+    },
+    "/v1/renders/{render_id}/download": {
+      "get": {
+        "operationId": "download_render",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "render_id",
+            "required": true,
+            "schema": {
+              "title": "Render Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "302": {
+            "description": "Redirect to the rendered MP4"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Redirect to a presigned download URL for a finished render",
+        "tags": [
+          "renders"
         ]
       }
     },
@@ -3996,7 +8264,7 @@
     },
     "/v1/search": {
       "post": {
-        "description": "text runs a meaning-based vector search fused with lexical full-text (RRF), reranked and calibrated so min_score is a real match probability. image runs cosine similarity. customer_id and EXIF fields narrow the results.",
+        "description": "text runs a meaning-based vector search fused with lexical full-text (RRF), reranked and calibrated so min_score is a real match probability. image runs cosine similarity. customer_id and EXIF fields narrow the results. With no text/image, a complete geo filter (near plus a radius) is a valid search on its own: it returns the nearest matching media, distance ascending, without embedding a query.",
         "operationId": "search",
         "requestBody": {
           "content": {
@@ -4045,6 +8313,248 @@
         ]
       }
     },
+    "/v1/search/agent": {
+      "post": {
+        "description": "Expands text into 3-5 distinct semantic queries with the appliance's Bedrock model (the same configuration as the NL query drafting), runs each through the standard text search pipeline with the same customer scoping and filters, and fuses them with reciprocal-rank fusion. Returns deduplicated hits plus expanded_queries and per-query diagnostics. 503 when query expansion is unavailable; no results are invented when the model fails.",
+        "operationId": "search_agent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Agentic search: expand one query into several and fuse the results",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/v1/search/stream": {
+      "post": {
+        "description": "Streaming variant of /v1/search (opt-in; the blocking endpoint is unchanged). Emits SSE events: 'embedded' once the query is embedded, 'ann_done' with the pre-rerank cosine/fused hits so the UI can render immediately, one 'hits' event per rerank sub-batch as it lands (draft=true marks speculative slim-draft scores that a later verified 'hits' event refines in place), and 'done' with the final fused tail and score_type. When rerank is disabled or gated out the sequence is embedded -> ann_done -> done.",
+        "operationId": "search_stream",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Search by text or image, streaming results as Server-Sent Events",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/v1/sources/estimate": {
+      "post": {
+        "operationId": "estimate_source",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceEstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceEstimateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Estimate supported source files and current customer storage",
+        "tags": [
+          "sources"
+        ]
+      }
+    },
+    "/v1/tasks/backfill_energy": {
+      "post": {
+        "operationId": "backfill_energy",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillEnergyResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enqueue energy-curve steps for indexed media that lack curves",
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/v1/transcripts/search": {
+      "post": {
+        "operationId": "search_transcripts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TranscriptSearchHit"
+                  },
+                  "title": "Response Search Transcripts",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ranked full-text search over one blob's transcript segments",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/v1/whoami": {
       "get": {
         "operationId": "whoami",
@@ -4076,12 +8586,32 @@
       "name": "ingest"
     },
     {
+      "description": "Read-only size and file-count estimates for S3 and Hugging Face ingest sources.",
+      "name": "sources"
+    },
+    {
       "description": "Media parents: unified info, raw bytes, sampled video frames, whisper transcript segments, supported formats.",
       "name": "media"
     },
     {
       "description": "Poll ingest / backfill progress.",
       "name": "jobs"
+    },
+    {
+      "description": "Server-side clip and annotated-replay renders: queue an MP4 cut with optional 9:16 reframe, burned-in captions, or per-instance object overlays, poll status, download.",
+      "name": "renders"
+    },
+    {
+      "description": "Per-instance object discovery on video: tracks, attributes, hard counts, and CSV export.",
+      "name": "objects"
+    },
+    {
+      "description": "Deployment configuration introspection: enrichment stage registry and killswitches.",
+      "name": "config"
+    },
+    {
+      "description": "Maintenance tasks: backfill enrichment steps (energy curves) over the indexed corpus.",
+      "name": "tasks"
     },
     {
       "description": "Search by text (hybrid + rerank) or image (cosine), with video seek and transcript spans.",
